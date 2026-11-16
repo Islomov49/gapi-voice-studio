@@ -344,10 +344,12 @@ var apostrophes = strings.NewReplacer("ʻ", "'", "‘", "'", "’", "'", "`", "'
 // them too.
 const disclosure = "sun'iy intellekt yordamchisi"
 
-// OpeningLines is how many of the agent's lines, the platform's "Alo?"
+// OpeningLines is how many of the agent's replies, the platform's "Alo?"
 // among them, make the opening of a call when the script says in its own
 // place that an AI assistant is calling; with the Studio's greeting it is
-// three, the agent's first words.
+// three, the agent's first words. A reply is everything the agent says
+// between two of the person's lines: the voice runner may send its first
+// sentence as a line of its own.
 const OpeningLines = 6
 
 // ownDisclosure: the script chose where in its opening the agent says what
@@ -365,12 +367,20 @@ func Disclosed(s model.Spec, turns []gapi.Turn) (said, due bool) {
 	if ownDisclosure(s) {
 		opening = OpeningLines
 	}
-	seen := 0
+	seen, inReply := 0, false
 	for _, t := range turns {
-		if t.Role != "agent" || strings.TrimSpace(t.Text) == "" {
+		if t.Role != "agent" {
+			if strings.TrimSpace(t.Text) != "" || t.Name != "" {
+				inReply = false
+			}
 			continue
 		}
-		seen++
+		if strings.TrimSpace(t.Text) == "" {
+			continue
+		}
+		if !inReply {
+			seen, inReply = seen+1, true
+		}
 		if seen <= opening && strings.Contains(strings.ToLower(apostrophes.Replace(t.Text)), disclosure) {
 			said = true
 		}

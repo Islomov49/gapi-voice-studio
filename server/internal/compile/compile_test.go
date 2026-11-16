@@ -95,18 +95,24 @@ func TestDisclosed(t *testing.T) {
 			t.Errorf("%s: said %v, due %v", name, said, due)
 		}
 	}
-	named := []gapi.Turn{turn("agent", "Alo?"), turn("agent", "Assalomu alaykum, men Malikaman."), turn("agent", "Bir daqiqa vaqtingiz bormi?"),
-		turn("agent", "Men kompaniyaning sun'iy intellekt yordamchisiman. Boshlaymizmi?")}
+	named := []gapi.Turn{turn("agent", "Alo?"), turn("caller", "Alo"), turn("agent", "Assalomu alaykum, men Malikaman."), turn("caller", "Ha"),
+		turn("agent", "Bir daqiqa vaqtingiz bormi?"), turn("caller", "Bor"), turn("agent", "Men kompaniyaning sun'iy intellekt yordamchisiman. Boshlaymizmi?")}
 	check("the Studio's greeting", greeting, true, true, turn("agent", "Alo?"), turn("caller", "Alo"), turn("agent", "Assalomu alaykum! Men «Olma» kompaniyasining sunʼiy intellekt yordamchisiman."))
 	check("the greeting's script, a name first", greeting, false, true, named...)
 	check("its own opening, a name first", own, true, false, named...)
-	check("its own opening, the person left early", own, false, false, named[:3]...)
-	check("a question about AI is not the words", own, false, false, turn("agent", "Alo?"), turn("agent", "Men Malikaman."), turn("agent", "Sun'iy intellekt haqidagi statistika sizga qiziqmi?"))
+	check("its own opening, the person left early", own, false, false, named[:5]...)
+	check("a question about AI is not the words", own, false, false, turn("agent", "Alo?"), turn("caller", "Alo"), turn("agent", "Men Malikaman."), turn("caller", "Ha"),
+		turn("agent", "Sun'iy intellekt haqidagi statistika sizga qiziqmi?"))
 	check("the person's words do not count", greeting, false, true, turn("caller", "siz sun'iy intellekt yordamchisimisiz?"), turn("agent", "Yo'q."))
+	split := []gapi.Turn{turn("event", "[CALL_CONNECTED]"), turn("agent", "Alo?"), turn("caller", "Alo"), turn("agent", "Assalomu alaykum!"), turn("agent", "Vaqtingiz bormi?"),
+		turn("caller", "Kim?"), turn("agent", "Metaselldan."), turn("agent", "Vaqtingiz bormi?"), turn("caller", "Ha"), turn("agent", "Rahmat."),
+		turn("agent", "Men kompaniyaning sun'iy intellekt yordamchisiman.")}
+	check("a reply sent in two lines is one reply", own, true, false, split...)
 	late := []gapi.Turn{turn("agent", "Alo?")}
 	for i := 0; i < 6; i++ {
-		late = append(late, turn("agent", "Savol."), turn("agent", ""))
+		late = append(late, turn("caller", "Ha."), turn("agent", "Savol."), turn("agent", ""))
 	}
+	late = append(late, turn("caller", "Ha."))
 	late = append(late, turn("agent", "Men sun'iy intellekt yordamchisiman."))
 	check("its own opening, said too late", own, false, true, late...)
 }
