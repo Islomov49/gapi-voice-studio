@@ -11,6 +11,7 @@ export const result: Record<string, string> = {
   agreed: 'Согласие',
   resolved: 'Вопрос решён',
   agent_left: 'Агент завершил',
+  agent_failed: 'Сбой на стороне агента',
   room_gone: 'Связь прервалась',
   declined: 'Отказ',
   callback: 'Нужен звонок человека',

@@ -392,10 +392,10 @@ func (e *Engine) advance(ctx context.Context, _ map[string]string) error {
 		if c.guarded < c.portion {
 			var p rules.Portion
 			if err := e.DB.QueryRow(ctx, `select count(*),
-					count(*) filter (where k.status = 'failed' and k.end_reason not in ('busy', 'no_answer', 'declined', 'wrong_number')),
-					count(*) filter (where k.status = 'ended'),
+					count(*) filter (where (k.status = 'failed' and k.end_reason not in ('busy', 'no_answer', 'declined', 'wrong_number')) or k.outcome = 'agent_failed'),
+					count(*) filter (where k.status = 'ended' and k.outcome <> 'agent_failed'),
 					count(*) filter (where k.checks->>'do_not_call' = 'true'),
-					count(*) filter (where k.status = 'ended' and k.checks->>'ai_disclosed' = 'false' and coalesce(k.checks->>'past_opening', 'true') = 'true')
+					count(*) filter (where k.status = 'ended' and k.outcome <> 'agent_failed' and k.checks->>'ai_disclosed' = 'false' and coalesce(k.checks->>'past_opening', 'true') = 'true')
 				from calls k join targets t on t.id = k.target_id where t.campaign_id = $1 and t.portion = $2`, c.id, c.portion).
 				Scan(&p.Calls, &p.Technical, &p.Talked, &p.DoNotCall, &p.Undisclosed); err != nil {
 				return err

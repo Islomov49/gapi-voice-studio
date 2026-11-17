@@ -85,6 +85,8 @@ func TestAfterCall(t *testing.T) {
 		"asked past the attempts":         {3, Ended{Status: "ended", Callback: true, CallbackAt: &callback}, "pending", "call_later", callback},
 		"asked too many times":            {5, Ended{Status: "ended", Callback: true, CallbackAt: &callback}, "done", "callback", time.Time{}},
 		"a manager will call, says model": {1, Ended{Status: "ended", Outcome: "callback"}, "done", "callback", time.Time{}},
+		"the agent failed":                {1, Ended{Status: "ended", EndReason: "agent_left", Outcome: "agent_failed"}, "pending", "agent_failed", at(17, "09:00")},
+		"the agent failed, last":          {3, Ended{Status: "ended", EndReason: "caller_left", Outcome: "agent_failed"}, "failed", "agent_failed", time.Time{}},
 		"do not call":                     {1, Ended{Status: "ended", Outcome: "callback", Callback: true, DoNotCall: true}, "done", "do_not_call", time.Time{}},
 	} {
 		d := AfterCall(r, c.attempts, c.call, now)
@@ -94,6 +96,9 @@ func TestAfterCall(t *testing.T) {
 	}
 	if !AfterCall(r, 1, Ended{Status: "failed", EndReason: "call_failed"}, now).Technical {
 		t.Error("a failed call that is not the person's doing is technical")
+	}
+	if !AfterCall(r, 1, Ended{Status: "ended", Outcome: "agent_failed"}, now).Technical {
+		t.Error("a call the agent gave up for a fault of its own is technical")
 	}
 }
 

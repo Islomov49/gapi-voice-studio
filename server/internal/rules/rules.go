@@ -144,6 +144,11 @@ func AfterCall(r model.Rules, attempts int, c Ended, now time.Time) Decision {
 	if c.DoNotCall {
 		return Decision{Status: "done", Result: "do_not_call"}
 	}
+	// The agent could not draw a reply (a fault on Gapi's side): it said so and hung up, or the person left on
+	// it. Not the person's doing, so they are called again as after any technical failure.
+	if c.Status == "ended" && c.Outcome == "agent_failed" {
+		return again(retry, "agent_failed", true)
+	}
 	if c.Status == "ended" {
 		if c.Callback || c.CallbackAt != nil {
 			// A call the person asked for is placed past the attempts' limit,
