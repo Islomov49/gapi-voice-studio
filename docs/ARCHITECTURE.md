@@ -51,7 +51,9 @@ they are; lists and tables show them masked unless asked, and MCP answers always
 
 ## Known gaps
 
-- "Call me back at five" is retried after the campaign's ordinary pause; the named time is not read.
+- A call back's time is read only from the agent's own Uzbek words ("... qayta qo'ng'iroq qilamiz") in its last
+  three replies, at most a week ahead; when the agent does not repeat the time that way, the person is called
+  again after the campaign's ordinary pause.
 - The dialer assumes one running copy of the service.
 - The CRM connectors have run against stand-in servers only, modelled on the vendors' documented answers.
 - A card's result is written once, when the person's calls are over; a failed write is shown and not retried.
